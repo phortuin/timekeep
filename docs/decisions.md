@@ -35,6 +35,17 @@ after midnight that did nothing. It now stops at 23:59. Stop work now in the
 work day's first minute made a work day of zero length; it now does nothing
 then.
 
+2026-12-02. Weekdays had a work day of 08:00–18:00 by themselves, so the
+app counted and asked from 08:00 whether or not work had started. Now no
+day has a work day until Start work now is chosen. The Work started at
+submenu centred on the start, which put 06:00 at the top of the list for
+a start nobody had chosen; it now runs from 08:00 (earlier for an earlier
+start) to an hour after Start work now was chosen, fixed at that moment
+so the list doesn't change once a time is picked or as the day goes on.
+Start work now also shows after the stop, and resumes the work day there
+(the start stays, the stop moves on), since it's the only way into a day;
+a second work day per date wasn't considered.
+
 ## Period
 
 2026-12-01. A period started at the end of the latest answer. Moving the

@@ -13,7 +13,7 @@ Working on a computer makes the line between work and private blurry: the same b
 
 - **Check-ins.** Every hour of the work day a notification asks about the time since your last answer: "1:00 of untracked time, 10:00 – 11:00". Answer straight from the notification (All private, Half, All work), or click it and slide from work to private in steps of 5 minutes of an hour.
 - **Ignored check-ins roll on.** Skip one and the next covers both hours. Nothing to catch up on.
-- **The work day.** Only the work day counts: 08:00–18:00 on weekdays, none on weekends. Change today's start or end from the menu, start work early with Start work now, or end the day with Stop work now, which asks about the last stretch right away.
+- **The work day.** Only the work day counts, and it begins when you choose Start work now; it ends at 18:00. Move today's start back (to 08:00 at the earliest, unless you started earlier) or its end from the menu, or end the day with Stop work now, which asks about the last stretch right away.
 - **The menu bar** shows today's work time on the left, private time on the right, and a line under them split in the same proportion. It shows only what you've logged.
 - **Today's stats** in the menu shows today's work, private and total time, and how much is still unanswered.
 - **Every day starts fresh.** It's for insight into your day, not for keeping a record: what's left unanswered stays unanswered.

@@ -14,16 +14,7 @@ struct TallyTests {
         calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
     }
 
-    var defaultDay: WorkDay { WorkDay(start: time(8), stop: time(18)) }
-
-    @Test func weekdayRunsFromEightToSix() {
-        #expect(defaultWorkDay(on: time(12), calendar: calendar) == defaultDay)
-    }
-
-    @Test func weekendHasNoWorkDay() {
-        // Saturday 5 December.
-        #expect(defaultWorkDay(on: time(12, day: 5), calendar: calendar) == nil)
-    }
+    var eightToSix: WorkDay { WorkDay(start: time(8), stop: time(18)) }
 
     @Test func startedAtHalfPastEightTalliesHalfAnHourOfTheFirstHour() {
         let day = WorkDay(start: time(8, 30), stop: time(18))
@@ -49,13 +40,13 @@ struct TallyTests {
 
     @Test func periodStartsAtTheLastAnswer() {
         let answers = [Answer(from: time(8), to: time(9), work: 1), Answer(from: time(9), to: time(11), work: 0)]
-        #expect(nextPeriod(answers, in: defaultDay, until: time(12))! == (time(11), time(12)))
+        #expect(nextPeriod(answers, in: eightToSix, until: time(12))! == (time(11), time(12)))
     }
 
     @Test func laterDaysDontMoveThePeriodStart() {
         let tomorrow = Answer(from: time(8, day: 2), to: time(9, day: 2), work: 1)
         let today = Answer(from: time(8), to: time(9), work: 1)
-        #expect(nextPeriod([today, tomorrow], in: defaultDay, until: time(10))! == (time(9), time(10)))
+        #expect(nextPeriod([today, tomorrow], in: eightToSix, until: time(10))! == (time(9), time(10)))
     }
 
     @Test func startMovedEarlierAsksAboutTheGapFirst() {
@@ -68,25 +59,39 @@ struct TallyTests {
 
     @Test func nothingToAskWhenAnswered() {
         let answers = [Answer(from: time(8), to: time(10), work: 1)]
-        #expect(nextPeriod(answers, in: defaultDay, until: time(10)) == nil)
+        #expect(nextPeriod(answers, in: eightToSix, until: time(10)) == nil)
     }
 
     @Test func eveningStartStopsBeforeMidnight() {
         // Saturday 5 December, no work day yet.
-        let day = startedWorkDay(at: time(19, 10, day: 5), stop: nil, calendar: calendar)
-        #expect(day == WorkDay(start: time(19, 10, day: 5), stop: time(23, 59, day: 5)))
+        let day = startedWorkDay(at: time(19, 10, day: 5), today: nil, calendar: calendar)
+        #expect(day == WorkDay(start: time(19, 10, day: 5), stop: time(23, 59, day: 5), started: time(19, 10, day: 5)))
+        #expect(startedWorkDay(at: time(23, 59).addingTimeInterval(30), today: nil, calendar: calendar) == nil)
     }
 
     @Test func earlyStartKeepsTheStop() {
-        let day = startedWorkDay(at: time(7, 20), stop: time(17), calendar: calendar)
-        #expect(day == WorkDay(start: time(7, 20), stop: time(17)))
-        #expect(startedWorkDay(at: time(10), stop: nil, calendar: calendar).stop == time(18))
+        let today = WorkDay(start: time(9), stop: time(17))
+        let day = startedWorkDay(at: time(7, 20).addingTimeInterval(30), today: today, calendar: calendar)
+        #expect(day == WorkDay(start: time(7, 20), stop: time(17), started: time(7, 20).addingTimeInterval(30)))
+        #expect(startedWorkDay(at: time(10), today: nil, calendar: calendar)?.stop == time(18))
+    }
+
+    @Test func startAfterTheStopResumesTheWorkDay() {
+        let stopped = WorkDay(start: time(9), stop: time(12), started: time(9, 5))
+        #expect(startedWorkDay(at: time(14, 10), today: stopped, calendar: calendar) == WorkDay(start: time(9), stop: time(18), started: time(9, 5)))
+        #expect(startedWorkDay(at: time(19), today: stopped, calendar: calendar)?.stop == time(23, 59))
+    }
+
+    @Test func nothingToStartDuringTheWorkDay() {
+        #expect(startedWorkDay(at: time(10), today: WorkDay(start: time(9), stop: time(18)), calendar: calendar) == nil)
     }
 
     @Test func stopWorkNowNeedsAMinuteOfWork() {
         let day = WorkDay(start: time(10, 7), stop: time(18))
         #expect(stoppedWorkDay(day, at: time(10, 7).addingTimeInterval(50), calendar: calendar) == nil)
         #expect(stoppedWorkDay(day, at: time(12, 30).addingTimeInterval(20), calendar: calendar) == WorkDay(start: time(10, 7), stop: time(12, 30)))
+        let started = WorkDay(start: time(9), stop: time(18), started: time(10, 7))
+        #expect(stoppedWorkDay(started, at: time(12), calendar: calendar)?.started == time(10, 7))
         #expect(stoppedWorkDay(day, at: time(19), calendar: calendar) == nil)
     }
 
@@ -105,7 +110,7 @@ struct TallyTests {
     }
 
     @Test func checkInsComeOnTheHourUntilTheStop() {
-        let times = checkInTimes(in: defaultDay, calendar: calendar)
+        let times = checkInTimes(in: eightToSix, calendar: calendar)
         #expect(times == (9...18).map { time($0) })
     }
 
@@ -117,6 +122,24 @@ struct TallyTests {
     @Test func workShareIsWorkOfWhatsLogged() {
         #expect(Split(work: 2.5 * 60 * 60, private: 1.5 * 60 * 60).workShare == 0.625)
         #expect(Split().workShare == nil)
+    }
+
+    @Test func startChoicesRunFromEightToAnHourAfterTheStart() {
+        let times = startChoices(startedAt: time(11), calendar: calendar)
+        #expect(times.first == time(8))
+        #expect(times.last == time(12))
+        #expect(times.count == 17)
+        #expect(startChoices(startedAt: time(11, 10), calendar: calendar).last == time(13))
+    }
+
+    @Test func startChoicesBeginEarlierForAnEarlyStart() {
+        let times = startChoices(startedAt: time(7, 30), calendar: calendar)
+        #expect(times.first == time(7))
+        #expect(times.last == time(9))
+    }
+
+    @Test func startChoicesStayOnTheSameDay() {
+        #expect(startChoices(startedAt: time(23, 30), calendar: calendar).last == time(23, 45))
     }
 
     @Test func submenuOffersQuarterHoursTwoHoursEitherSide() {
@@ -134,9 +157,9 @@ struct TallyTests {
 
     @Test func unansweredIsTheWorkDaySoFarWithoutAnswers() {
         let answers = [Answer(from: time(8), to: time(10), work: 1)]
-        #expect(unanswered(answers, in: defaultDay, at: time(11, 30)) == 90 * 60)
-        #expect(unanswered(answers, in: defaultDay, at: time(20)) == 8 * 60 * 60)
-        #expect(unanswered([], in: defaultDay, at: time(7)) == 0)
+        #expect(unanswered(answers, in: eightToSix, at: time(11, 30)) == 90 * 60)
+        #expect(unanswered(answers, in: eightToSix, at: time(20)) == 8 * 60 * 60)
+        #expect(unanswered([], in: eightToSix, at: time(7)) == 0)
     }
 
     @Test func hoursAndDurations() {

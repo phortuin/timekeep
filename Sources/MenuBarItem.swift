@@ -64,13 +64,13 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         menu.addItem(checkIn)
         menu.addItem(.separator())
         if let today = store.today {
-            let starts = quarterHours(around: today.start, calendar: store.calendar).filter { $0 < today.stop }
+            let starts = startChoices(startedAt: today.started ?? today.start, calendar: store.calendar).filter { $0 < today.stop }
             menu.addItem(times("Work started at \(clock(today.start))", starts, current: today.start, #selector(setStart(_:))))
             let stops = quarterHours(around: today.stop, calendar: store.calendar).filter { $0 > today.start }
             menu.addItem(times("Work ends at \(clock(today.stop))", stops, current: today.stop, #selector(setStop(_:))))
             if store.isWorking {
                 menu.addItem(entry("Stop work now", #selector(stopWorkNow)))
-            } else if store.now < today.start {
+            } else {
                 menu.addItem(entry("Start work now", #selector(startWorkNow)))
             }
         } else {
