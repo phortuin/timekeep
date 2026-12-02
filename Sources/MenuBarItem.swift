@@ -19,6 +19,7 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         self.store = store
         super.init()
         menu.delegate = self
+        menu.autoenablesItems = false
         item.menu = menu
         popover.behavior = .transient
         checkIns = CheckIns(store: store) { [weak self] end in
@@ -57,7 +58,9 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
     /// Builds the menu each time it opens, so it shows the work day as it is.
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        store.now = .now
         let checkIn = entry("Check in", #selector(checkInNow))
+        checkIn.isEnabled = store.period(until: store.now) != nil
         checkIn.image = NSImage(systemSymbolName: "clock", accessibilityDescription: nil)
         // macOS 27 hides menu item images unless asked to show them.
         checkIn.preferredImageVisibility = .visible
@@ -65,13 +68,14 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         if let today = store.today {
             let starts = startChoices(startedAt: today.started ?? today.start, calendar: store.calendar).filter { $0 < today.stop }
-            menu.addItem(times("Work started at \(clock(today.start))", starts, current: today.start, #selector(setStart(_:))))
+            menu.addItem(times("\(store.now < today.start ? "Work starts at" : "Work started at") \(clock(today.start))", starts, current: today.start, #selector(setStart(_:))))
             let stops = quarterHours(around: today.stop, calendar: store.calendar).filter { $0 > today.start }
-            menu.addItem(times("Work ends at \(clock(today.stop))", stops, current: today.stop, #selector(setStop(_:))))
+            menu.addItem(times("\(store.now >= today.stop ? "Work ended at" : "Work ends at") \(clock(today.stop))", stops, current: today.stop, #selector(setStop(_:))))
             if store.isWorking {
                 menu.addItem(entry("Stop work now", #selector(stopWorkNow)))
-            } else {
-                menu.addItem(entry("Start work now", #selector(startWorkNow)))
+            } else if startedWorkDay(at: store.now, today: today, calendar: store.calendar) != nil {
+                let title = store.now >= today.stop ? "Resume work" : "Start work now"
+                menu.addItem(entry(title, #selector(startWorkNow)))
             }
         } else {
             menu.addItem(entry("Start work now", #selector(startWorkNow)))
@@ -144,7 +148,10 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
 
     // MARK: Popover
 
+    /// Opens the check-in panel for the check-in ending at `end`, when it
+    /// has something to ask.
     private func showCheckIn(until end: Date) {
+        guard store.period(until: end) != nil else { return }
         checkIns?.showing(until: end)
         show(CheckInView(store: store, end: end) { [weak self] saved in
             self?.popover.performClose(nil)

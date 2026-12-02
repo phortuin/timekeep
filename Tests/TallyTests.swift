@@ -57,6 +57,20 @@ struct TallyTests {
         #expect(nextPeriod(filled, in: day, until: time(10))! == (time(9), time(10)))
     }
 
+    @Test func periodOfUnderAMinuteIsntAskedAbout() {
+        let answers = [Answer(from: time(8), to: time(9, 59).addingTimeInterval(30), work: 1)]
+        #expect(nextPeriod(answers, in: eightToSix, until: time(10)) == nil)
+        #expect(nextPeriod(answers, in: eightToSix, until: time(10).addingTimeInterval(30))! == (time(9, 59).addingTimeInterval(30), time(10).addingTimeInterval(30)))
+    }
+
+    @Test func shortGapDoesntHideALongerOneAfterIt() {
+        let answers = [
+            Answer(from: time(8), to: time(9), work: 1),
+            Answer(from: time(9).addingTimeInterval(30), to: time(14), work: 1),
+        ]
+        #expect(nextPeriod(answers, in: eightToSix, until: time(14, 37))! == (time(14), time(14, 37)))
+    }
+
     @Test func nothingToAskWhenAnswered() {
         let answers = [Answer(from: time(8), to: time(10), work: 1)]
         #expect(nextPeriod(answers, in: eightToSix, until: time(10)) == nil)

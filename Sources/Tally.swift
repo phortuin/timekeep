@@ -110,22 +110,16 @@ private func quarterHoursBetween(_ first: Int, through last: Int, on date: Date,
         .compactMap { calendar.date(bySettingHour: $0 / 60, minute: $0 % 60, second: 0, of: date) }
 }
 
-/// The stretch of the work day a check-in ending at `end` asks about: from
-/// the first moment no answer covers to `end`, the stop or the next answer,
-/// whichever comes first. Nil when there's nothing to ask. A start moved
-/// earlier after answering opens a stretch before the first answer, which
-/// is asked about first.
+/// The stretch of the work day a check-in ending at `end` asks about: the
+/// first stretch of a minute or longer that no answer covers, up to `end`,
+/// the stop or the next answer, whichever comes first. Nil when there's
+/// nothing to ask. A shorter stretch, such as what's left of a check-in
+/// answered just before the hour, is passed over. A start moved earlier
+/// after answering opens a stretch before the first answer, which is asked
+/// about first.
 func nextPeriod(_ answers: [Answer], in day: WorkDay, until end: Date) -> (from: Date, to: Date)? {
-    var from = day.start
-    var to = min(end, day.stop)
-    for answer in answers.sorted(by: { $0.from < $1.from }) where answer.to > from && answer.from < day.stop {
-        if answer.from > from {
-            to = min(to, answer.from)
-            break
-        }
-        from = answer.to
-    }
-    return to > from ? (from, to) : nil
+    uncovered(answers, from: day.start, to: min(end, day.stop))
+        .first { $0.to.timeIntervalSince($0.from) >= 60 }
 }
 
 /// The parts of `from`–`to` that no answer covers, in order.

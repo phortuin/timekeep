@@ -33,7 +33,7 @@ struct CheckInView: View {
                         .accessibilityValue("\(formatDuration(shown.work)) work, \(formatDuration(shown.private)) private")
                 }
             } else {
-                Text(store.workDay(on: end) == nil ? "No work day today." : "Nothing to check in on yet.")
+                Text("Nothing to check in on yet.")
                     .font(.headline)
             }
             HStack {

@@ -55,13 +55,10 @@ final class CheckIns {
 
     private func tick() {
         store.now = .now
-        // A stretch under a minute isn't worth asking about: what's left of a
-        // check-in answered just before the hour.
         guard let day = store.today,
               let due = checkInTimes(in: day, calendar: store.calendar).last(where: { $0 <= store.now }),
               due > shown ?? .distantPast,
-              let period = store.period(until: due),
-              period.to.timeIntervalSince(period.from) >= 60
+              let period = store.period(until: due)
         else { return }
         notifier.post(title: untracked(period.to.timeIntervalSince(period.from)), detail: periodText(from: period.from, to: period.to), from: period.from, end: period.to) { [weak self] shown in
             if shown {

@@ -13,9 +13,9 @@ locally (no Apple ID). Set up like `../menubar-timer`.
   weekdays too, until **Start work now** is chosen: it starts the work day
   at that minute and stops it at 18:00, or at 23:59 when started later, so
   a work day never runs past midnight. Chosen before the work day, it keeps
-  the stop. Chosen after the stop, it resumes: the start stays and the stop
-  moves to 18:00 or 23:59, so the time away is asked about. Changed with
-  **Stop work now** (during it, from its second minute: also opens the
+  the stop. After the stop it's **Resume work**: the start stays and the
+  stop moves to 18:00 or 23:59, so the time away is asked about. Changed
+  with **Stop work now** (during it, from its second minute: also opens the
   check-in panel for the last stretch), and the **Work started at** and
   **Work ends at** submenus. Work started at offers the quarter hours from
   08:00 (or from that moment's whole hour when earlier) to the whole hour
@@ -27,17 +27,18 @@ locally (no Apple ID). Set up like `../menubar-timer`.
   asking how that time was spent. It comes on every whole hour after the
   start and at the stop (09:00 … 18:00 for 08:00–18:00), and when Stop
   work now is chosen, and can be asked for with **Check in** (up to the
-  current moment). Each
-  check-in comes once, also across restarts; one missed while the app
-  wasn't running comes at launch, on the same day. A new day starts fresh:
-  what's left unanswered on an earlier day is never asked about again. A
-  stretch under a minute isn't asked about.
+  current moment). Each check-in comes once, also across restarts; one
+  missed while the app wasn't running comes at launch, on the same day. A
+  new day starts fresh: what's left unanswered on an earlier day is never
+  asked about again. A stretch under a minute is never asked about: with
+  nothing else to ask, no check-in comes, Stop work now opens no panel and
+  Check in is greyed out.
 - **Period**: what a check-in asks about: the first stretch of the work day
-  no answer covers, up to the check-in (or the next answer, or now). An
-  ignored check-in rolls on: the next one's period covers both. Moving the
-  start earlier after answering opens a stretch before the first answer,
-  which the next check-in asks about first. A period never leaves its work
-  day and never runs past now.
+  of a minute or longer that no answer covers, up to the check-in (or the
+  next answer, or now). An ignored check-in rolls on: the next one's period
+  covers both. Moving the start earlier after answering opens a stretch
+  before the first answer, which the next check-in asks about first. A
+  period never leaves its work day and never runs past now.
 - **Check-in notification**: the check-in as a notification, with the time
   it covers, and quick buttons All private / Half / All work. A quick button
   answers the stretch the notification showed, the parts of it still
@@ -70,11 +71,13 @@ locally (no Apple ID). Set up like `../menubar-timer`.
   private logged at 16:00 it shows `2:30   1:30` over a line 5/8 solid. On
   a day without a work day it's a clock.
 - **Menu**: **Check in** (with a clock icon), then **Work started at
-  09:15 ▸** and **Work ends at 18:00 ▸**, then **Stop work now** during the
-  work day or **Start work now** before or after it, then **Today’s stats** (the today
-  panel), About, Quit. On a day without a work day the two submenus give way
-  to Start work now. Only Check in has an icon (see the decision log, Menu).
-  No numbers in the menu itself.
+  09:15 ▸** (**Work starts at** before the start) and **Work ends at
+  18:00 ▸** (**Work ended at** once the stop has passed), then **Stop work now** during the work day, **Start work
+  now** before it or **Resume work** after it (not at 23:59, when there's
+  nothing left to resume), then **Today’s stats** (the today panel), About,
+  Quit. On a day without a work day the two submenus give way to Start
+  work now. Only Check in has an icon (see the decision log, Menu). No
+  numbers in the menu itself.
 
 ## Code
 
