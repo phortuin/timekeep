@@ -104,3 +104,11 @@ locally (no Apple ID). Set up like `../menubar-timer`.
   into `Assets.xcassets`.
 - While the app hosts the unit tests it starts no menu bar item and no
   `CheckIns`, so a test run shows nothing.
+
+## Deploy
+
+Deploy means: commit, push, raise `MARKETING_VERSION` in `project.yml` when
+that version is already released, run `scripts/release.sh`, then install
+the Release build: quit the running app, replace
+`/Applications/Timekeep.app` with `build/Build/Products/Release/Timekeep.app`
+and start it (`open -g`, so it doesn't take focus).
