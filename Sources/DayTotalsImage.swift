@@ -48,10 +48,10 @@ func dayTotalsImage(_ split: Split) -> NSImage {
     return image
 }
 
-/// The inactive icon: the app icon's square cut by a slash, work solid on the
+/// The menu bar icon: the app icon's square cut by a slash, work solid on the
 /// left and private faint on the right, as a template image. The slash follows
 /// `design/icon.swift`.
-func inactiveIconImage() -> NSImage {
+func menuBarIconImage() -> NSImage {
     let side: CGFloat = 15
     let image = NSImage(size: NSSize(width: side, height: side), flipped: true) { bounds in
         guard let context = NSGraphicsContext.current?.cgContext else { return false }

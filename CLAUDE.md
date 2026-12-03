@@ -69,7 +69,7 @@ locally (no Apple ID). Set up like `../menubar-timer`.
   split in the same proportion: work solid, private faint. Only what's
   logged counts, not how far the work day is: with 2:30 work and 1:30
   private logged at 16:00 it shows `2:30   1:30` over a line 5/8 solid. On
-  a day without a work day it's the **inactive icon**: the app icon's
+  a day without a work day it's the **menu bar icon**: the app icon's
   slashed square, work solid and private faint.
 - **Menu**: **Check in** (with a clock icon), then **Work started at
   09:15 ▸** (**Work starts at** before the start) and **Work ends at
@@ -103,7 +103,7 @@ locally (no Apple ID). Set up like `../menubar-timer`.
   floating panels (see the decision log, Menu bar item).
 - `WorkSlider` wraps `NSSlider`, for its tick marks and fill colour.
 - `DayTotalsImage.swift` draws the day totals as one template image, and
-  the inactive icon.
+  the menu bar icon.
 - `design/icon.swift` draws the app icon (a rounded square split by a
   slash, dark grey work left and light grey private right) and renders it
   into `Assets.xcassets`.

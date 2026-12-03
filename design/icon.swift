@@ -1,7 +1,7 @@
 // Renders the app icon: `swift design/icon.swift` from the repo root.
 // A rounded square cut by a slash: work dark grey on the left, private light
 // grey on the right, like the day totals, on a white tile, on Apple's Mac template: an 824 pt rounded
-// tile on a 1024 canvas with a soft shadow. `inactiveIconImage` in
+// tile on a 1024 canvas with a soft shadow. `menuBarIconImage` in
 // Sources/DayTotalsImage.swift repeats the slash for the menu bar.
 import SwiftUI
 import AppKit
