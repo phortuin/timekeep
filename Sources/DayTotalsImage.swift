@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// The menu bar image: today's work time on the left, private time on the
 /// right, and a line under both split in the same proportion, work solid and
@@ -41,6 +42,33 @@ func dayTotalsImage(_ split: Split) -> NSImage {
         NSRect(x: edge, y: 0, width: track.width - edge, height: line).fill()
         NSColor.black.set()
         NSRect(x: 0, y: 0, width: edge, height: line).fill()
+        return true
+    }
+    image.isTemplate = true
+    return image
+}
+
+/// The inactive icon: the app icon's square cut by a slash, work solid on the
+/// left and private faint on the right, as a template image. The slash follows
+/// `design/icon.swift`.
+func inactiveIconImage() -> NSImage {
+    let side: CGFloat = 15
+    let image = NSImage(size: NSSize(width: side, height: side), flipped: true) { bounds in
+        guard let context = NSGraphicsContext.current?.cgContext else { return false }
+        context.addPath(RoundedRectangle(cornerRadius: side * 0.24, style: .continuous).path(in: bounds).cgPath)
+        context.clip()
+        func fill(_ corners: [CGPoint], alpha: CGFloat) {
+            let path = NSBezierPath()
+            path.move(to: CGPoint(x: corners[0].x * side, y: corners[0].y * side))
+            for corner in corners.dropFirst() {
+                path.line(to: CGPoint(x: corner.x * side, y: corner.y * side))
+            }
+            path.close()
+            NSColor.black.withAlphaComponent(alpha).set()
+            path.fill()
+        }
+        fill([CGPoint(x: 0, y: 0), CGPoint(x: 0.54, y: 0), CGPoint(x: 0.38, y: 1), CGPoint(x: 0, y: 1)], alpha: 1)
+        fill([CGPoint(x: 0.66, y: 0), CGPoint(x: 1, y: 0), CGPoint(x: 1, y: 1), CGPoint(x: 0.50, y: 1)], alpha: 0.35)
         return true
     }
     image.isTemplate = true

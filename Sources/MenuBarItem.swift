@@ -12,7 +12,7 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
     private let menu = NSMenu()
     private let popover = NSPopover()
     private var checkIns: CheckIns?
-    /// The totals the image shows; nil for the clock.
+    /// The totals the image shows; nil for the inactive icon.
     private var drawn: Split?
 
     init(store: Store) {
@@ -28,8 +28,8 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
         updateImage()
     }
 
-    /// Sets the day totals, or a clock on a day without a work day, and sets
-    /// them again whenever what they show changes.
+    /// Sets the day totals, or the inactive icon on a day without a work day,
+    /// and sets them again whenever what they show changes.
     private func updateImage() {
         withObservationTracking {
             // Read every minute through `today`, but drawn only when the
@@ -41,7 +41,7 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
                 item.button?.image = dayTotalsImage(split)
                 item.button?.setAccessibilityLabel("\(formatHours(split.work)) work, \(formatHours(split.private)) private today")
             } else {
-                item.button?.image = NSImage(systemSymbolName: "clock", accessibilityDescription: nil)
+                item.button?.image = inactiveIconImage()
                 item.button?.setAccessibilityLabel("Timekeep, no work day today")
             }
         } onChange: { [weak self] in
